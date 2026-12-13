@@ -194,8 +194,9 @@ src/ui/static/
 2. Configure (important — do **not** let Vercel pick FastAPI/Python):
    - **Framework Preset:** Other / No framework
    - **Root Directory:** leave as repo root **or** set `src/ui/static`
-   - Repo root already has `vercel.json` + `package.json` that build the static UI only (`outputDirectory: src/ui/static`)
+   - Repo root `vercel.json` builds the static UI only (`outputDirectory: src/ui/static`). Do **not** add a root `package.json` (it can make Railway Nixpacks pick Node instead of Python).
    - Do **not** add a FastAPI `pyproject.toml` `[tool.vercel] entrypoint` — the API stays on Railway
+   - Railway is pinned to Python via `nixpacks.toml` + `railway.toml`
 
 If Vercel still errors with “No FastAPI entrypoint…”, open **Project Settings → General → Framework** and set **Other**, then redeploy.
 

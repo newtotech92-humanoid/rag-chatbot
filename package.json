@@ -1,8 +1,0 @@
-{
-  "name": "rag-chatbot-frontend",
-  "private": true,
-  "description": "Vercel static host for the Stitch UI (API runs on Railway)",
-  "scripts": {
-    "build": "node src/ui/static/build-config.js"
-  }
-}

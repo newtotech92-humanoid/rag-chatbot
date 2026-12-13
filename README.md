@@ -101,7 +101,7 @@ Production split deploy (Railway API + Vercel Stitch UI): [`docs/deployment-plan
 | Piece | Location |
 |-------|----------|
 | Railway start + health | `railway.toml` |
-| Vercel static UI | Root `vercel.json` + `package.json` (Framework = Other; not FastAPI) |
+| Vercel static UI | Root `vercel.json` (Framework = Other; not FastAPI). No root `package.json` (keeps Railway on Python). |
 | API URL injection | `src/ui/static/build-config.js` writes `config.js` from `API_BASE_URL` |
 | CORS | `CORS_ALLOW_ORIGINS` (comma-separated; see `.env.example`) |
 | API-only mode | `SERVE_UI=false` on Railway once Vercel hosts the UI |

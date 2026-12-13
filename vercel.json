@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "echo \"static UI — no Python/npm install\"",
+  "installCommand": "echo \"static UI — skip install\"",
   "buildCommand": "node src/ui/static/build-config.js",
   "outputDirectory": "src/ui/static",
   "cleanUrls": true,

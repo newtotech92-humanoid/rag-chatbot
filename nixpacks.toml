@@ -1,0 +1,11 @@
+# Force Python provider so root package.json (Vercel) does not make Railway a Node app.
+providers = ["python"]
+
+[phases.setup]
+nixPkgs = ["python312", "gcc"]
+
+[phases.install]
+cmds = ["python -m pip install --upgrade pip", "pip install -r requirements.txt"]
+
+[start]
+cmd = "uvicorn src.api.app:app --host 0.0.0.0 --port $PORT"
