@@ -191,14 +191,13 @@ src/ui/static/
 ### 6.2 Project setup
 
 1. Vercel → **Add New Project** → import the same GitHub repo.
-2. Configure:
-   - **Root Directory:** `src/ui/static`  
-     *(or keep repo root and set `vercel.json` output/routes — see below)*
-   - **Framework Preset:** Other
-   - **Build Command:** optional script that writes `config.js` from env
-   - **Output Directory:** `.` (when root is `src/ui/static`)
+2. Configure (important — do **not** let Vercel pick FastAPI/Python):
+   - **Framework Preset:** Other / No framework
+   - **Root Directory:** leave as repo root **or** set `src/ui/static`
+   - Repo root already has `vercel.json` + `package.json` that build the static UI only (`outputDirectory: src/ui/static`)
+   - Do **not** add a FastAPI `pyproject.toml` `[tool.vercel] entrypoint` — the API stays on Railway
 
-**Preferred:** set Vercel **Root Directory** to `src/ui/static` (uses `src/ui/static/vercel.json` + `build-config.js`).
+If Vercel still errors with “No FastAPI entrypoint…”, open **Project Settings → General → Framework** and set **Other**, then redeploy.
 
 ### 6.3 Environment variables (Vercel)
 
