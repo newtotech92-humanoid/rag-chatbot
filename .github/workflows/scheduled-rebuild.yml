@@ -1,0 +1,80 @@
+# Daily corpus refresh so the FAQ assistant answers from up-to-date sources.
+# 10:30 AM IST = 05:00 UTC (IST is UTC+5:30).
+name: Scheduled corpus rebuild
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: scheduled-corpus-rebuild
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    name: Fetch · extract · index
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Rebuild corpus index
+        env:
+          # Embeddings are local (sentence-transformers); no LLM key required.
+          EMBEDDING_MODEL: all-MiniLM-L6-v2
+          HF_HOME: ${{ runner.temp }}/hf-cache
+        run: python scripts/rebuild_index.py -v
+
+      - name: Verify index artifacts
+        run: |
+          test -f data/index/faiss.index
+          test -f data/index/chunks_meta.json
+          test -f data/index/index_manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("data/index/index_manifest.json").read_text(encoding="utf-8"))
+          chunks = manifest.get("chunk_count") or 0
+          schemes = manifest.get("scheme_count") or 0
+          print(f"schemes={schemes} chunks={chunks} built_at={manifest.get('built_at')}")
+          if schemes < 1 or chunks < 1:
+              raise SystemExit("Rebuild produced an empty index")
+          PY
+
+      - name: Commit and push refreshed corpus
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            data/processed/*.json \
+            data/index/faiss.index \
+            data/index/chunks_meta.json \
+            data/index/index_manifest.json
+
+          if git diff --staged --quiet; then
+            echo "No corpus/index changes to commit."
+            exit 0
+          fi
+
+          stamp="$(date -u +%Y-%m-%d)"
+          git commit -m "chore: scheduled corpus rebuild ${stamp}"
+          git push

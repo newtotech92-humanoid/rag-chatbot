@@ -1,0 +1,40 @@
+{
+  "built_at": "2026-12-12T16:03:58+00:00",
+  "vector_store": "faiss",
+  "faiss_index_file": "faiss.index",
+  "chunks_meta_file": "chunks_meta.json",
+  "amc": "HDFC Mutual Fund",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "scheme_ids": [
+    "hdfc-large-cap-fund-direct-growth",
+    "hdfc-mid-cap-fund-direct-growth",
+    "hdfc-multi-cap-fund-direct-growth",
+    "hdfc-silver-etf-fof-direct-growth",
+    "hdfc-small-cap-fund-direct-growth"
+  ],
+  "scheme_count": 5,
+  "chunk_count": 51,
+  "expected_chunk_count": 51,
+  "by_attr": {
+    "process": 1,
+    "aum": 5,
+    "benchmark": 5,
+    "category": 5,
+    "exit_load": 5,
+    "expense_ratio": 5,
+    "lock_in": 5,
+    "min_sip": 5,
+    "nav": 5,
+    "overview": 5,
+    "riskometer": 5
+  },
+  "notes": [
+    "Using FAISS IndexFlatIP on L2-normalized embeddings (cosine).",
+    "Chroma was skipped on this environment because chroma-hnswlib requires Microsoft C++ Build Tools; FAISS is an approved alternative.",
+    "Retrieval must support scheme_id metadata filtering because min_sip, riskometer, and lock_in values collide across schemes.",
+    "Chunk texts are scheme-grounded; do not embed bare attribute values.",
+    "Exactly one corpus-shared process chunk is included."
+  ],
+  "index_dir": "D:\\RAG Chatbot project\\data\\index"
+}

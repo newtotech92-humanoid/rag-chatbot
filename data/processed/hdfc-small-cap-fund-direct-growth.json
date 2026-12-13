@@ -1,0 +1,27 @@
+{
+  "scheme_id": "hdfc-small-cap-fund-direct-growth",
+  "scheme_name": "HDFC Small Cap Fund Direct Growth",
+  "amc": "HDFC Mutual Fund",
+  "source_url": "https://groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth",
+  "factsheet_url": null,
+  "last_updated_from_sources": "2026-12-12",
+  "attributes": {
+    "expense_ratio": "0.79%",
+    "exit_load": "Exit load of 1% if redeemed within 1 year",
+    "min_sip": "₹100",
+    "lock_in": "No lock-in period",
+    "riskometer": "Very High",
+    "benchmark": "BSE 250 SmallCap Total Return Index",
+    "category": "Equity - Small Cap",
+    "nav": "₹156.202 (as of 11-Dec-2026)",
+    "aum": "₹40,825.89 Cr"
+  },
+  "process_notes": {
+    "download_statements": "Capital gains and account statements are typically downloaded from your registrar (CAMS/KFintech) or the AMC investor portal after login. This assistant does not access accounts and never asks for PAN, Aadhaar, OTPs, or passwords."
+  },
+  "extraction": {
+    "method": "next_data",
+    "fetched_at": "2026-12-12T16:03:38+00:00",
+    "core_fields_found": 5
+  }
+}

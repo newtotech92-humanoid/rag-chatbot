@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HDFC Mutual Fund FAQ Assistant — Unified Responsive App</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#00546B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D6E8A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006686',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C0E8FF',
+        'light-on-secondary-container': '#003547',
+        'light-tertiary': '#813800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDE5',
+        'light-on-tertiary-container': '#532200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FF',
+        'light-on-background': '#0E1D29',
+        'light-surface': '#F7F9FF',
+        'light-surface-dim': '#CCDCED',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#ECF4FF',
+        'light-surface-container': '#E2EFFF',
+        'light-surface-container-high': '#DAEAFC',
+        'light-surface-container-highest': '#D5E4F6',
+        'light-on-surface': '#0E1D29',
+        'light-surface-variant': '#DBE4E9',
+        'light-on-surface-variant': '#3F484D',
+        'light-outline': '#6F787D',
+        'light-outline-variant': '#BFC8CD',
+        'light-inverse-surface': '#23323F',
+        'light-inverse-on-surface': '#E7F2FF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"PT Serif"', 'sans-serif'],
+        'headline': ['"PT Sans"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'message-enter': '220ms',
+        'source-pulse': '1400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'message-enter': '0ms',
+        'source-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'source-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&amp;family=PT+Sans:wght@400;700&amp;family=Spline+Sans+Mono:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Sticky Disclaimer Bar (Never scrolls away on desktop or mobile) -->
+    <div role="region" aria-label="Compliance disclaimer" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="sticky top-0 z-20 w-full flex items-center justify-center gap-gutter-sm px-gutter-md lg:px-gutter-lg py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant text-light-on-surface-variant">
+      <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">verified_user</span>
+      <div class="flex flex-wrap items-center justify-center gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm" data-disclaimer-text>Facts-only. No investment advice.</span>
+        <span class="hidden sm:inline font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Objective scheme data sourced from official documents.</span>
+      </div>
+    </div>
+
+    <!-- Unified Responsive Layout: Single column on mobile, 12-column split on desktop (lg:) -->
+    <div class="flex-1 w-full max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg lg:py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
+      <!-- Primary Conversation Column -->
+      <main class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+        <!-- Compact Header (Visible during active conversation) -->
+        <header id="compact-header" class="hidden items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-display text-headline-md lg:text-headline-lg text-light-primary" data-design-text-token="headline-lg">HDFC Mutual Fund FAQ Assistant</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Answers objective scheme facts from official sources. No investment advice.</p>
+          </div>
+          <button id="reset-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">New question</span>
+          </button>
+        </header>
+
+        <!-- Welcome / Empty State (Initial First Viewport) -->
+        <div id="welcome-view" class="flex flex-col gap-gutter-lg lg:gap-gutter-xl">
+          <!-- Hero-Level Brand Header -->
+          <header class="flex flex-col gap-gutter-sm lg:pt-gutter-md">
+            <div class="inline-flex items-center gap-gutter-sm w-fit px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">description</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">HDFC MF Facts</span>
+            </div>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" class="font-display text-display-lg-mobile lg:text-display-lg text-light-primary text-balance">HDFC Mutual Fund FAQ Assistant</h1>
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Answers objective scheme facts from official sources. No investment advice.</p>
+          </header>
+
+          <!-- Welcome Orientation Card -->
+          <section aria-label="Assistant introduction" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md lg:p-gutter-lg">
+            <div class="flex items-start gap-gutter-md">
+              <div class="w-9 h-9 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+              </div>
+              <p class="font-body text-body-lg text-light-on-surface text-pretty max-w-prose" data-design-text-token="body-lg">
+                Welcome. I answer factual questions about selected HDFC Mutual Fund Direct Growth schemes—expense ratio, exit load, SIP, riskometer, benchmark, and similar facts. I do not give investment advice.
+              </p>
+            </div>
+          </section>
+
+          <!-- Three Clickable Example Questions (filled from GET /meta) -->
+          <section aria-label="Example questions" class="flex flex-col gap-gutter-sm lg:gap-gutter-md">
+            <h2 class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">
+              Try a factual question
+            </h2>
+            <div id="example-questions" class="flex flex-col gap-gutter-sm"></div>
+          </section>
+        </div>
+
+        <!-- Active Chat Transcript (Populated dynamically on interaction) -->
+        <section id="transcript-view" aria-label="Conversation transcript" class="hidden flex-col gap-gutter-lg py-gutter-sm min-h-72"></section>
+
+        <!-- Responsive Question Composer (Sticky on mobile, inline on desktop) -->
+        <section aria-label="Ask a factual question" class="sticky bottom-0 z-10 bg-light-surface border-t border-light-outline-variant py-gutter-sm lg:static lg:pt-gutter-md lg:py-0 flex flex-col gap-gutter-xs">
+          <form id="question-form" class="flex items-center gap-gutter-sm">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex-1 flex items-center gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">search</span>
+              <input id="question-input" type="text" placeholder="Ask about expense ratio, exit load, minimum SIP, riskometer, or NAV…" class="w-full border-0 bg-transparent p-0 font-body text-body-md lg:text-body-lg text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+              <span class="sr-only font-label text-label-sm" data-design-text-token="label-sm">Question input</span>
+            </label>
+            <button id="ask-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md lg:px-gutter-lg py-gutter-sm h-11 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Ask</span>
+            </button>
+          </form>
+          <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+            Do not enter PAN, Aadhaar, folio numbers, phone, or personal details.
+          </p>
+        </section>
+      </main>
+
+      <!-- Responsive Side Rail (Right column on desktop, stacked below on mobile) -->
+      <aside aria-label="Covered HDFC schemes" class="lg:col-span-4 rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md lg:mt-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Covered schemes</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Direct Plan — Growth option only
+          </p>
+        </div>
+        <ul id="scheme-list" class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md"></ul>
+
+        <p class="font-label text-label-sm text-light-on-surface-variant border-t border-light-outline-variant pt-gutter-sm" data-design-text-token="label-sm" data-disclaimer-text>
+          Facts-only. No investment advice.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      var API_BASE = (window.API_BASE_URL || '').replace(/\/$/, '');
+      var FALLBACK_EXAMPLES = [
+        'What is the expense ratio of HDFC Large Cap Fund Direct Growth?',
+        'What is the exit load for HDFC Small Cap Fund Direct Growth?',
+        'What is the riskometer of HDFC Multi Cap Fund Direct Growth?'
+      ];
+      var FALLBACK_DISCLAIMER = 'Facts-only. No investment advice.';
+
+      var welcomeView = document.getElementById('welcome-view');
+      var compactHeader = document.getElementById('compact-header');
+      var transcriptView = document.getElementById('transcript-view');
+      var questionForm = document.getElementById('question-form');
+      var questionInput = document.getElementById('question-input');
+      var askBtn = document.getElementById('ask-btn');
+      var resetBtn = document.getElementById('reset-btn');
+      var exampleBox = document.getElementById('example-questions');
+      var schemeList = document.getElementById('scheme-list');
+      var disclaimerEls = document.querySelectorAll('[data-disclaimer-text]');
+      var metaState = {
+        disclaimer: FALLBACK_DISCLAIMER,
+        schemes: [],
+        schemeNames: {}
+      };
+      var askInFlight = false;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function citationLabel(url) {
+        if (!url) return 'Source';
+        try {
+          var u = new URL(url);
+          var path = u.pathname.replace(/\/$/, '');
+          var label = u.hostname + (path && path !== '/' ? path : '');
+          return label.length > 64 ? label.slice(0, 61) + '…' : label;
+        } catch (e) {
+          return url;
+        }
+      }
+
+      function schemeDisplayName(schemeId) {
+        if (!schemeId) return '';
+        return metaState.schemeNames[schemeId] || schemeId;
+      }
+
+      function showTranscriptMode() {
+        welcomeView.classList.add('hidden');
+        compactHeader.classList.remove('hidden');
+        compactHeader.classList.add('flex');
+        transcriptView.classList.remove('hidden');
+        transcriptView.classList.add('flex');
+      }
+
+      function resetToWelcome() {
+        transcriptView.innerHTML = '';
+        transcriptView.classList.add('hidden');
+        transcriptView.classList.remove('flex');
+        compactHeader.classList.add('hidden');
+        compactHeader.classList.remove('flex');
+        welcomeView.classList.remove('hidden');
+        questionInput.value = '';
+        setBusy(false);
+      }
+
+      function setBusy(busy) {
+        askInFlight = busy;
+        questionInput.disabled = busy;
+        askBtn.disabled = busy;
+      }
+
+      function renderUserBubble(text) {
+        return '<div class="self-end max-w-lg rounded-md bg-light-primary text-light-on-primary px-gutter-md lg:px-gutter-lg py-gutter-sm lg:py-gutter-md animate-[fadeIn_220ms_cubic-bezier(0.2,0,0,1)]">' +
+          '<p class="font-body text-body-md lg:text-body-lg">' + escapeHtml(text) + '</p>' +
+          '</div>';
+      }
+
+      function renderLoading() {
+        return '<div id="loading-indicator" role="status" aria-live="polite" class="self-start rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md lg:px-gutter-lg py-gutter-sm lg:py-gutter-md inline-flex items-center gap-gutter-sm">' +
+          '<span class="material-symbols-outlined text-title-md text-light-primary animate-pulse" aria-hidden="true">manage_search</span>' +
+          '<span class="font-body text-body-md lg:text-body-lg text-light-on-surface-variant">Looking up sources…</span>' +
+          '</div>';
+      }
+
+      function renderFactualAnswer(data) {
+        var updated = data.last_updated_from_sources || '—';
+        var scheme = data.scheme ? '<span class="font-label text-label-sm text-light-on-surface-variant">' + escapeHtml(data.scheme) + '</span>' : '';
+        return '<article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md lg:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-[fadeIn_220ms_cubic-bezier(0.2,0,0,1)]">' +
+          '<header class="flex flex-wrap items-center justify-between gap-gutter-sm">' +
+            '<div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container">' +
+              '<span class="material-symbols-outlined text-body-md" aria-hidden="true">fact_check</span>' +
+              '<span class="font-label text-label-sm">Verified scheme fact</span>' +
+            '</div>' +
+            scheme +
+          '</header>' +
+          '<p class="font-body text-body-lg text-light-on-surface text-pretty max-w-prose">' + escapeHtml(data.text) + '</p>' +
+          '<footer class="pt-gutter-sm lg:pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs lg:gap-gutter-sm">' +
+            '<div class="flex flex-wrap items-center justify-between gap-gutter-sm">' +
+              '<a href="' + escapeHtml(data.citation_url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline break-all">' +
+                '<span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">link</span>' +
+                '<span>Source: ' + escapeHtml(data.citation_label) + '</span>' +
+                '<span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">open_in_new</span>' +
+              '</a>' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Last updated from sources: ' + escapeHtml(updated) + '</span>' +
+            '</div>' +
+            '<p class="font-label text-label-sm text-light-on-surface-variant">' + escapeHtml(data.disclaimer || FALLBACK_DISCLAIMER) + '</p>' +
+          '</footer>' +
+        '</article>';
+      }
+
+      function renderRefusal(data) {
+        return '<article class="rounded-md bg-light-tertiary-container border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md animate-[fadeIn_220ms_cubic-bezier(0.2,0,0,1)]">' +
+          '<header class="flex items-center gap-gutter-sm">' +
+            '<span class="material-symbols-outlined text-title-lg text-light-tertiary shrink-0" aria-hidden="true">' + escapeHtml(data.icon || 'policy') + '</span>' +
+            '<span class="font-label text-label-sm text-light-on-tertiary-container">' + escapeHtml(data.caption) + '</span>' +
+          '</header>' +
+          '<p class="font-body text-body-lg text-light-on-tertiary-container text-pretty max-w-prose">' + escapeHtml(data.text) + '</p>' +
+          '<footer class="pt-gutter-sm lg:pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs lg:gap-gutter-sm">' +
+            (data.citation_url
+              ? '<a href="' + escapeHtml(data.citation_url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-tertiary hover:underline w-fit break-all">' +
+                  '<span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">menu_book</span>' +
+                  '<span>Source: ' + escapeHtml(data.citation_label) + '</span>' +
+                  '<span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">open_in_new</span>' +
+                '</a>'
+              : '') +
+            '<p class="font-label text-label-sm text-light-on-tertiary-container">' + escapeHtml(data.disclaimer || FALLBACK_DISCLAIMER) + '</p>' +
+          '</footer>' +
+        '</article>';
+      }
+
+      function renderNotFound(data) {
+        var updated = data.last_updated_from_sources || '—';
+        return '<article class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md animate-[fadeIn_220ms_cubic-bezier(0.2,0,0,1)]">' +
+          '<header class="flex items-center gap-gutter-sm">' +
+            '<span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">search_off</span>' +
+            '<span class="font-label text-label-sm text-light-on-surface-variant">Not available in current sources</span>' +
+          '</header>' +
+          '<p class="font-body text-body-lg text-light-on-surface text-pretty max-w-prose">' + escapeHtml(data.text) + '</p>' +
+          '<footer class="pt-gutter-sm lg:pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs lg:gap-gutter-sm">' +
+            '<div class="flex flex-wrap items-center justify-between gap-gutter-sm">' +
+              (data.citation_url
+                ? '<a href="' + escapeHtml(data.citation_url) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline break-all">' +
+                    '<span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">link</span>' +
+                    '<span>Source: ' + escapeHtml(data.citation_label) + '</span>' +
+                    '<span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">open_in_new</span>' +
+                  '</a>'
+                : '<span></span>') +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Last updated from sources: ' + escapeHtml(updated) + '</span>' +
+            '</div>' +
+            '<p class="font-label text-label-sm text-light-on-surface-variant">' + escapeHtml(data.disclaimer || FALLBACK_DISCLAIMER) + '</p>' +
+          '</footer>' +
+        '</article>';
+      }
+
+      function renderError(queryText, detail) {
+        var message = detail || 'The assistant could not connect right now. Start the API with uvicorn, then try again.';
+        return '<div role="region" aria-label="Connection error" class="w-full flex flex-wrap items-center justify-between gap-gutter-md px-gutter-md lg:px-gutter-lg py-gutter-md rounded-md bg-light-error-container border border-light-error text-light-on-error-container">' +
+          '<div class="flex items-start gap-gutter-sm">' +
+            '<span class="material-symbols-outlined text-title-lg text-light-error shrink-0" aria-hidden="true">cloud_off</span>' +
+            '<div class="flex flex-col gap-gutter-xs">' +
+              '<h2 class="font-title text-title-md text-light-on-error-container">Unable to reach source service</h2>' +
+              '<p class="font-body text-body-md text-light-on-error-container max-w-prose">' + escapeHtml(message) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" data-retry-query="' + escapeHtml(queryText) + '" class="retry-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-error text-light-on-error font-label text-label-lg hover:opacity-90">' +
+            '<span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>' +
+            '<span>Try again</span>' +
+          '</button>' +
+        '</div>';
+      }
+
+      function isNotFound(payload) {
+        var text = (payload.text || '').toLowerCase();
+        return payload.type === 'answer' && (
+          text.indexOf('do not have that fact') !== -1 ||
+          text.indexOf('not available in the current') !== -1 ||
+          text.indexOf('current sources') !== -1 && text.indexOf('do not have') !== -1
+        );
+      }
+
+      function refusalPresentation(payload) {
+        var text = (payload.text || '').toLowerCase();
+        if (text.indexOf('personal') !== -1 || text.indexOf('pan') !== -1 || text.indexOf('aadhaar') !== -1) {
+          return {
+            icon: 'shield_lock',
+            caption: 'Privacy & compliance response — sensitive data not processed'
+          };
+        }
+        if (text.indexOf('do not calculate') !== -1 || text.indexOf('performance') !== -1 || text.indexOf('factsheet') !== -1) {
+          return {
+            icon: 'outbound',
+            caption: 'Compliance response — performance data redirect'
+          };
+        }
+        return {
+          icon: 'policy',
+          caption: 'Compliance response — not a recommendation'
+        };
+      }
+
+      function renderPayload(payload) {
+        var url = payload.citation_url || '';
+        var base = {
+          text: payload.text || '',
+          citation_url: url,
+          citation_label: citationLabel(url),
+          last_updated_from_sources: payload.last_updated_from_sources || '',
+          disclaimer: payload.disclaimer || metaState.disclaimer,
+          scheme: schemeDisplayName(payload.scheme_id)
+        };
+        if (payload.type === 'refusal') {
+          var refusal = refusalPresentation(payload);
+          return renderRefusal(Object.assign(base, refusal));
+        }
+        if (isNotFound(payload)) {
+          return renderNotFound(base);
+        }
+        return renderFactualAnswer(base);
+      }
+
+      function apiUrl(path) {
+        return API_BASE + path;
+      }
+
+      async function submitQuery(q) {
+        var trimmed = (q || '').trim();
+        if (!trimmed || askInFlight) return;
+
+        showTranscriptMode();
+        transcriptView.innerHTML = renderUserBubble(trimmed) + renderLoading();
+        questionInput.value = '';
+        setBusy(true);
+
+        try {
+          var response = await fetch(apiUrl('/ask'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: trimmed })
+          });
+          if (!response.ok) {
+            var detail = 'Request failed.';
+            try {
+              var errBody = await response.json();
+              detail = errBody.detail || detail;
+            } catch (e) { /* ignore */ }
+            transcriptView.innerHTML = renderUserBubble(trimmed) + renderError(trimmed, String(detail));
+            return;
+          }
+          var payload = await response.json();
+          transcriptView.innerHTML = renderUserBubble(trimmed) + renderPayload(payload);
+        } catch (err) {
+          transcriptView.innerHTML = renderUserBubble(trimmed) + renderError(
+            trimmed,
+            'Could not reach the API. Ensure uvicorn is running on this host.'
+          );
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function renderExamples(questions) {
+        exampleBox.innerHTML = '';
+        (questions || FALLBACK_EXAMPLES).slice(0, 3).forEach(function (question) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'example-q-btn w-full inline-flex items-center gap-gutter-sm lg:gap-gutter-md px-gutter-md py-gutter-sm lg:py-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-secondary-container hover:text-light-on-secondary-container hover:border-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change text-left';
+          btn.innerHTML =
+            '<span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">chat_bubble_outline</span>' +
+            '<span class="font-body text-body-md lg:text-body-lg">' + escapeHtml(question) + '</span>';
+          btn.addEventListener('click', function () { submitQuery(question); });
+          exampleBox.appendChild(btn);
+        });
+      }
+
+      function renderSchemes(schemes) {
+        schemeList.innerHTML = '';
+        if (!schemes || !schemes.length) {
+          schemeList.innerHTML = '<li class="font-body text-body-md text-light-on-surface-variant">Schemes load from /meta when the API is available.</li>';
+          return;
+        }
+        schemes.forEach(function (scheme) {
+          var li = document.createElement('li');
+          li.className = 'font-body text-body-md text-light-on-surface';
+          li.textContent = scheme.scheme_name || scheme.scheme_id;
+          schemeList.appendChild(li);
+        });
+      }
+
+      async function loadMeta() {
+        try {
+          var response = await fetch(apiUrl('/meta'));
+          response.raiseForStatus = function () {};
+          if (!response.ok) throw new Error('meta failed');
+          var meta = await response.json();
+          metaState.disclaimer = meta.disclaimer || FALLBACK_DISCLAIMER;
+          metaState.schemes = meta.schemes || [];
+          metaState.schemeNames = {};
+          metaState.schemes.forEach(function (s) {
+            metaState.schemeNames[s.scheme_id] = s.scheme_name;
+          });
+          renderExamples(meta.example_questions);
+          renderSchemes(meta.schemes);
+          disclaimerEls.forEach(function (el) {
+            el.textContent = metaState.disclaimer;
+          });
+        } catch (e) {
+          renderExamples(FALLBACK_EXAMPLES);
+          renderSchemes([]);
+        }
+      }
+
+      questionForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitQuery(questionInput.value);
+      });
+
+      resetBtn.addEventListener('click', resetToWelcome);
+
+      transcriptView.addEventListener('click', function (e) {
+        var retry = e.target.closest('.retry-btn');
+        if (retry) {
+          submitQuery(retry.getAttribute('data-retry-query'));
+        }
+      });
+
+      loadMeta();
+    })();
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+
+</body></html>

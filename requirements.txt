@@ -1,0 +1,17 @@
+# Mutual Fund FAQ Assistant — Phase 0+ dependencies
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+streamlit>=1.40.0,<2.0.0
+# FAISS used instead of Chroma on Windows without MSVC build tools.
+# Architecture allows either local vector store.
+faiss-cpu>=1.8.0,<2.0.0
+numpy>=1.26.0,<3.0.0
+sentence-transformers>=3.0.0,<4.0.0
+httpx>=0.27.0,<1.0.0
+beautifulsoup4>=4.12.0,<5.0.0
+lxml>=5.0.0,<6.0.0
+pyyaml>=6.0.0,<7.0.0
+python-dotenv>=1.0.0,<2.0.0
+pydantic>=2.0.0,<3.0.0
+pytest>=8.0.0,<9.0.0
+openai>=1.50.0,<2.0.0

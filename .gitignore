@@ -1,0 +1,43 @@
+# Secrets and local env
+.env
+.env.local
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Raw HTML is ephemeral (scheduler / local rebuild re-fetches)
+data/raw/*
+!data/raw/.gitkeep
+
+# Commit FAISS serve artifacts so scheduled rebuilds update the chatbot.
+# Ignore other local index junk; keep explicit allowlist.
+data/index/*
+!data/index/.gitkeep
+!data/index/faiss.index
+!data/index/chunks_meta.json
+!data/index/index_manifest.json
+
+# Derived chunk dump (optional local debug); processed/*.json are tracked
+data/processed/chunks.jsonl
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs and local notebooks
+*.log
+.ipynb_checkpoints/
