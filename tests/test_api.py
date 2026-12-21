@@ -90,6 +90,33 @@ def test_ask_factual_mocked():
     assert body["citation_url"] == fake["citation_url"]
 
 
+def test_ask_follow_up_with_thread_context():
+    response = client.post(
+        "/ask",
+        json={
+            "question": "What is its minimum SIP?",
+            "context_scheme_id": "hdfc-silver-etf-fof-direct-growth",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["type"] == "answer"
+    assert body["scheme_id"] == "hdfc-silver-etf-fof-direct-growth"
+    assert "hdfc-silver-etf-fof-direct-growth" in body["citation_url"]
+
+
+def test_ask_ignores_unknown_thread_context():
+    response = client.post(
+        "/ask",
+        json={
+            "question": "What is the benchmark of HDFC Large Cap Fund?",
+            "context_scheme_id": "not-a-real-scheme",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["scheme_id"] == "hdfc-large-cap-fund-direct-growth"
+
+
 def test_ask_rejects_empty_question():
     response = client.post("/ask", json={"question": "   "})
     assert response.status_code == 422

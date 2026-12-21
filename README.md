@@ -75,6 +75,8 @@ uvicorn src.api.app:app --reload
 
 Design source: `stitch_hdfc_mf_facts_ui/` (implemented in `src/ui/static/index.html`).
 
+**Chat threads:** the UI keeps multiple conversations in the browser's `localStorage` (no server-side history). Each thread remembers the last scheme it discussed and sends it as `context_scheme_id` on `POST /ask`, so follow-ups like "What is its exit load?" resolve to that scheme; a scheme named in the question always wins. Questions blocked by the PII gate are stored as a hidden placeholder, never as raw text.
+
 Optional Streamlit stub (points you to the HTML UI):
 
 ```bash

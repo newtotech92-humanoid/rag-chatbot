@@ -26,6 +26,24 @@ def test_scheme_without_attr_prefers_overview(retriever: Retriever):
     assert hits[0].metadata["attr"] == "overview"
 
 
+def test_follow_up_uses_thread_scheme(retriever: Retriever):
+    hits = retriever.retrieve(
+        "What is its exit load?",
+        context_scheme_id="hdfc-mid-cap-fund-direct-growth",
+    )
+    assert hits
+    assert hits[0].id == "hdfc-mid-cap-fund-direct-growth__exit_load"
+
+
+def test_scheme_in_question_overrides_thread_scheme(retriever: Retriever):
+    hits = retriever.retrieve(
+        "What is the exit load of HDFC Small Cap Fund?",
+        context_scheme_id="hdfc-mid-cap-fund-direct-growth",
+    )
+    assert hits
+    assert hits[0].metadata["scheme_id"] == "hdfc-small-cap-fund-direct-growth"
+
+
 def test_off_topic_question_returns_no_hits(retriever: Retriever):
     assert retriever.retrieve("zzzz qqqq unrelated xyzzy") == []
 

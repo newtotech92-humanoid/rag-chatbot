@@ -126,10 +126,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-xs">
             <h2 class="font-display text-headline-md lg:text-headline-lg text-light-primary" data-design-text-token="headline-lg">HDFC Mutual Fund FAQ Assistant</h2>
             <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Answers objective scheme facts from official sources. No investment advice.</p>
+            <p id="thread-context" class="hidden items-center gap-gutter-xs w-fit px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm"></p>
           </div>
-          <button id="reset-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low shrink-0">
+          <button id="reset-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low disabled:opacity-50 shrink-0">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            <span data-design-text-token="label-lg">New question</span>
+            <span data-design-text-token="label-lg">New chat</span>
           </button>
         </header>
 
@@ -188,8 +189,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </main>
 
       <!-- Responsive Side Rail (Right column on desktop, stacked below on mobile) -->
-      <aside aria-label="Covered HDFC schemes" class="lg:col-span-4 rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md lg:mt-gutter-md">
-        <div class="flex flex-col gap-gutter-xs">
+      <aside aria-label="Chats and covered HDFC schemes" class="lg:col-span-4 rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md lg:mt-gutter-md">
+        <section aria-label="Chat threads" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Your chats</h2>
+            <button id="new-chat-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm hover:bg-light-secondary-container disabled:opacity-50">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              <span>New chat</span>
+            </button>
+          </div>
+          <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Saved in this browser only.</p>
+          <ul id="thread-list" class="flex flex-col gap-gutter-xs max-h-80 overflow-y-auto"></ul>
+        </section>
+
+        <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md">
           <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Covered schemes</h2>
           <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
             Direct Plan — Growth option only
@@ -225,12 +238,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var exampleBox = document.getElementById('example-questions');
       var schemeList = document.getElementById('scheme-list');
       var disclaimerEls = document.querySelectorAll('[data-disclaimer-text]');
+      var threadList = document.getElementById('thread-list');
+      var newChatBtn = document.getElementById('new-chat-btn');
+      var threadContext = document.getElementById('thread-context');
       var metaState = {
         disclaimer: FALLBACK_DISCLAIMER,
         schemes: [],
         schemeNames: {}
       };
       var askInFlight = false;
+
+      // Threads live only in this browser; questions that trip the PII gate are never stored.
+      var STORE_KEY = 'hdfcMfFaq.threads.v1';
+      var MAX_THREADS = 30;
+      var MAX_MESSAGES_PER_THREAD = 100;
+      var PRIVATE_PLACEHOLDER = 'Message hidden: it contained personal details.';
+      var store = loadStore();
 
       function escapeHtml(str) {
         return String(str)
@@ -265,21 +288,197 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         transcriptView.classList.add('flex');
       }
 
-      function resetToWelcome() {
+      function showWelcomeMode() {
         transcriptView.innerHTML = '';
         transcriptView.classList.add('hidden');
         transcriptView.classList.remove('flex');
         compactHeader.classList.add('hidden');
         compactHeader.classList.remove('flex');
         welcomeView.classList.remove('hidden');
-        questionInput.value = '';
-        setBusy(false);
       }
 
       function setBusy(busy) {
         askInFlight = busy;
         questionInput.disabled = busy;
         askBtn.disabled = busy;
+        newChatBtn.disabled = busy;
+        resetBtn.disabled = busy;
+      }
+
+      function loadStore() {
+        try {
+          var parsed = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null');
+          if (parsed && Array.isArray(parsed.threads)) {
+            return { threads: parsed.threads, activeId: parsed.activeId || null };
+          }
+        } catch (e) { /* storage blocked or corrupt: start fresh in memory */ }
+        return { threads: [], activeId: null };
+      }
+
+      function saveStore() {
+        var saved = {
+          threads: store.threads.filter(function (t) { return t.messages.length; }),
+          activeId: store.activeId
+        };
+        try {
+          window.localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+        } catch (e) { /* storage full or blocked: keep in memory only */ }
+      }
+
+      function findThread(id) {
+        for (var i = 0; i < store.threads.length; i++) {
+          if (store.threads[i].id === id) return store.threads[i];
+        }
+        return null;
+      }
+
+      function activeThread() {
+        return store.activeId ? findThread(store.activeId) : null;
+      }
+
+      function createThread() {
+        var thread = {
+          id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          title: '',
+          contextSchemeId: null,
+          updatedAt: Date.now(),
+          messages: []
+        };
+        store.threads.unshift(thread);
+        store.activeId = thread.id;
+        return thread;
+      }
+
+      function threadTitle(text) {
+        var t = String(text).replace(/\s+/g, ' ').trim();
+        return t.length > 60 ? t.slice(0, 57) + '…' : t;
+      }
+
+      function isPrivacyRefusal(payload) {
+        return payload.type === 'refusal' &&
+          (payload.text || '').toLowerCase().indexOf('do not share personal') !== -1;
+      }
+
+      function renderMessage(message) {
+        return message.role === 'user'
+          ? renderUserBubble(message.text)
+          : renderPayload(message.payload);
+      }
+
+      function scrollToLatest() {
+        var last = transcriptView.lastElementChild;
+        if (last) last.scrollIntoView({ block: 'end', behavior: 'smooth' });
+      }
+
+      function renderContext(thread) {
+        var name = thread && thread.contextSchemeId ? schemeDisplayName(thread.contextSchemeId) : '';
+        if (!name) {
+          threadContext.classList.add('hidden');
+          threadContext.classList.remove('inline-flex');
+          threadContext.textContent = '';
+          return;
+        }
+        threadContext.innerHTML =
+          '<span class="material-symbols-outlined text-body-md" aria-hidden="true">forum</span>' +
+          '<span>Follow-ups refer to: ' + escapeHtml(name) + '</span>';
+        threadContext.classList.remove('hidden');
+        threadContext.classList.add('inline-flex');
+      }
+
+      function renderThreadList() {
+        var threads = store.threads.filter(function (t) { return t.messages.length; });
+        threadList.innerHTML = '';
+        if (!threads.length) {
+          threadList.innerHTML = '<li class="font-body text-body-md text-light-on-surface-variant">No saved chats yet.</li>';
+          return;
+        }
+        threads.forEach(function (t) {
+          var active = t.id === store.activeId;
+          var li = document.createElement('li');
+          li.className = 'flex items-center gap-gutter-xs';
+          li.innerHTML =
+            '<button type="button" data-thread-open="' + escapeHtml(t.id) + '" aria-current="' + (active ? 'true' : 'false') + '" class="flex-1 min-w-0 inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border text-left font-body text-body-md transition-colors duration-state-change ease-state-change ' +
+              (active
+                ? 'border-light-primary bg-light-secondary-container text-light-on-secondary-container'
+                : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-secondary-container') + '">' +
+              '<span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">chat_bubble_outline</span>' +
+              '<span class="truncate">' + escapeHtml(t.title || 'Untitled chat') + '</span>' +
+            '</button>' +
+            '<button type="button" data-thread-delete="' + escapeHtml(t.id) + '" aria-label="Delete chat: ' + escapeHtml(t.title || 'Untitled chat') + '" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>' +
+            '</button>';
+          threadList.appendChild(li);
+        });
+      }
+
+      function renderActiveThread() {
+        var thread = activeThread();
+        if (thread && thread.messages.length) {
+          showTranscriptMode();
+          transcriptView.innerHTML = thread.messages.map(renderMessage).join('');
+          scrollToLatest();
+        } else {
+          showWelcomeMode();
+        }
+        renderContext(thread);
+        renderThreadList();
+      }
+
+      function startNewChat() {
+        if (askInFlight) return;
+        store.activeId = null;
+        saveStore();
+        renderActiveThread();
+        questionInput.value = '';
+        questionInput.focus();
+      }
+
+      function openThread(id) {
+        if (askInFlight || !findThread(id)) return;
+        store.activeId = id;
+        saveStore();
+        renderActiveThread();
+      }
+
+      function deleteThread(id) {
+        if (askInFlight) return;
+        var thread = findThread(id);
+        if (!thread || !window.confirm('Delete the chat "' + (thread.title || 'Untitled chat') + '"?')) return;
+        store.threads = store.threads.filter(function (t) { return t.id !== id; });
+        if (store.activeId === id) store.activeId = null;
+        saveStore();
+        renderActiveThread();
+      }
+
+      function recordTurn(thread, question, payload) {
+        var hidden = isPrivacyRefusal(payload);
+        var userText = hidden ? PRIVATE_PLACEHOLDER : question;
+        if (!thread.messages.length) {
+          thread.title = hidden ? 'Private question (hidden)' : threadTitle(question);
+        }
+        thread.messages.push(
+          { role: 'user', text: userText },
+          {
+            role: 'assistant',
+            payload: {
+              type: payload.type,
+              text: payload.text,
+              citation_url: payload.citation_url,
+              last_updated_from_sources: payload.last_updated_from_sources,
+              disclaimer: payload.disclaimer,
+              scheme_id: payload.scheme_id
+            }
+          }
+        );
+        if (thread.messages.length > MAX_MESSAGES_PER_THREAD) {
+          thread.messages = thread.messages.slice(-MAX_MESSAGES_PER_THREAD);
+        }
+        if (payload.scheme_id) thread.contextSchemeId = payload.scheme_id;
+        thread.updatedAt = Date.now();
+        store.threads = [thread].concat(store.threads.filter(function (t) { return t.id !== thread.id; }));
+        if (store.threads.length > MAX_THREADS) store.threads = store.threads.slice(0, MAX_THREADS);
+        saveStore();
+        return userText;
       }
 
       function renderUserBubble(text) {
@@ -439,8 +638,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var trimmed = (q || '').trim();
         if (!trimmed || askInFlight) return;
 
+        var thread = activeThread() || createThread();
         showTranscriptMode();
-        transcriptView.innerHTML = renderUserBubble(trimmed) + renderLoading();
+        if (!thread.messages.length) transcriptView.innerHTML = '';
+        // Failed attempts are shown once but never saved; clear them before the next turn.
+        transcriptView.querySelectorAll('.transient-turn').forEach(function (el) { el.remove(); });
+
+        var turn = document.createElement('div');
+        turn.className = 'transient-turn contents';
+        turn.innerHTML = renderUserBubble(trimmed) + renderLoading();
+        transcriptView.appendChild(turn);
+        scrollToLatest();
         questionInput.value = '';
         setBusy(true);
 
@@ -448,7 +656,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var response = await fetch(apiUrl('/ask'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question: trimmed })
+            body: JSON.stringify({
+              question: trimmed,
+              context_scheme_id: thread.contextSchemeId || null
+            })
           });
           if (!response.ok) {
             var detail = 'Request failed.';
@@ -456,19 +667,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               var errBody = await response.json();
               detail = errBody.detail || detail;
             } catch (e) { /* ignore */ }
-            transcriptView.innerHTML = renderUserBubble(trimmed) + renderError(trimmed, String(detail));
+            turn.innerHTML = renderUserBubble(trimmed) + renderError(trimmed, String(detail));
             return;
           }
           var payload = await response.json();
-          transcriptView.innerHTML = renderUserBubble(trimmed) + renderPayload(payload);
+          var shownText = recordTurn(thread, trimmed, payload);
+          if (store.activeId === thread.id) {
+            turn.insertAdjacentHTML('beforebegin', renderUserBubble(shownText) + renderPayload(payload));
+            turn.remove();
+            scrollToLatest();
+          }
+          renderContext(activeThread());
+          renderThreadList();
         } catch (err) {
           var reachMsg = API_BASE
             ? ('Could not reach the API at ' + API_BASE + '. Check its /health endpoint and CORS_ALLOW_ORIGINS.')
             : 'Could not reach the API. Check /health on this site and the deployment logs.';
-          transcriptView.innerHTML = renderUserBubble(trimmed) + renderError(
-            trimmed,
-            reachMsg
-          );
+          turn.innerHTML = renderUserBubble(trimmed) + renderError(trimmed, reachMsg);
         } finally {
           setBusy(false);
         }
@@ -519,6 +734,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           disclaimerEls.forEach(function (el) {
             el.textContent = metaState.disclaimer;
           });
+          // Scheme display names arrive with /meta; refresh any restored thread.
+          renderActiveThread();
         } catch (e) {
           renderExamples(FALLBACK_EXAMPLES);
           renderSchemes([]);
@@ -530,7 +747,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         submitQuery(questionInput.value);
       });
 
-      resetBtn.addEventListener('click', resetToWelcome);
+      resetBtn.addEventListener('click', startNewChat);
+      newChatBtn.addEventListener('click', startNewChat);
+
+      threadList.addEventListener('click', function (e) {
+        var del = e.target.closest('[data-thread-delete]');
+        if (del) {
+          deleteThread(del.getAttribute('data-thread-delete'));
+          return;
+        }
+        var open = e.target.closest('[data-thread-open]');
+        if (open) openThread(open.getAttribute('data-thread-open'));
+      });
 
       transcriptView.addEventListener('click', function (e) {
         var retry = e.target.closest('.retry-btn');
@@ -539,6 +767,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       });
 
+      renderActiveThread();
       loadMeta();
     })();
   </script>

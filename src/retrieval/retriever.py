@@ -112,13 +112,21 @@ class Retriever:
     def min_score(self) -> float:
         return float(self.config["retrieval"]["min_score"])
 
-    def retrieve(self, question: str) -> list[ScoredChunk]:
+    def retrieve(
+        self,
+        question: str,
+        *,
+        context_scheme_id: str | None = None,
+    ) -> list[ScoredChunk]:
         """
         Retrieve top chunks for ``question``.
 
+        ``context_scheme_id`` (e.g. the scheme a chat thread was last about) is
+        used only when the question itself names no scheme.
+
         Empty list means insufficient evidence (caller should not invent facts).
         """
-        scheme_id = resolve_scheme_id(question, self.config)
+        scheme_id = resolve_scheme_id(question, self.config) or context_scheme_id
         attr = hint_attr(question)
         logger.debug("Resolved scheme_id=%s attr=%s", scheme_id, attr)
 

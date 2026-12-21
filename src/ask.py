@@ -100,13 +100,19 @@ def ask(
     config: dict[str, Any] | None = None,
     retriever: Retriever | None = None,
     generator: Generator | None = None,
+    context_scheme_id: str | None = None,
 ) -> dict[str, Any]:
     """
     Answer with compliance gates before RAG.
 
     Order: PII → Intent → (refusal | performance redirect | retrieve→generate).
+
+    ``context_scheme_id`` lets follow-ups ("what is its exit load?") inherit the
+    scheme from earlier in a chat thread; a scheme named in the question wins.
     """
     cfg = config or load_config()
+    if context_scheme_id and get_scheme_by_id(cfg, context_scheme_id) is None:
+        context_scheme_id = None
     disclaimer = cfg.get("disclaimer") or DISCLAIMER
     max_sentences = int(cfg["generation"]["max_sentences"])
     educational_url = str(
@@ -126,13 +132,14 @@ def ask(
 
     # --- [2] Intent gate ---
     intent = classify_intent(question)
-    scheme_id = resolve_scheme_id(question, cfg)
+    scheme_id = resolve_scheme_id(question, cfg) or context_scheme_id
     attr = hint_attr(question)
     logger.info(
-        "ask intent=%s scheme=%s attr=%s",
+        "ask intent=%s scheme=%s attr=%s context=%s",
         intent,
         scheme_id,
         attr,
+        context_scheme_id,
     )
 
     if intent in ("advisory", "comparison", "out_of_scope", "pii_sensitive"):
@@ -153,7 +160,9 @@ def ask(
 
     # --- [3] Factual RAG path ---
     engine = retriever or get_retriever()
-    chunks: list[ScoredChunk] = engine.retrieve(question)
+    chunks: list[ScoredChunk] = engine.retrieve(
+        question, context_scheme_id=context_scheme_id
+    )
 
     if not chunks:
         source_url, last_updated = _fallback_source_url(cfg, scheme_id)

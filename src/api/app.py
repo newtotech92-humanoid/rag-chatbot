@@ -78,6 +78,7 @@ app.add_middleware(
 
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
+    context_scheme_id: str | None = Field(default=None, max_length=200)
 
     @field_validator("question")
     @classmethod
@@ -141,7 +142,7 @@ def meta() -> dict[str, Any]:
 @app.post("/ask", response_model=AskResponse)
 def ask_endpoint(body: AskRequest) -> dict[str, Any]:
     try:
-        result = ask(body.question)
+        result = ask(body.question, context_scheme_id=body.context_scheme_id)
     except Exception as exc:  # noqa: BLE001
         logger.exception("POST /ask failed: %s", type(exc).__name__)
         raise HTTPException(
