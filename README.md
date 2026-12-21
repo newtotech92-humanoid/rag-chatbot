@@ -31,9 +31,9 @@ Typical factual questions: expense ratio, exit load, minimum SIP, ELSS lock-in (
 
 1. Use **Python 3.11+** (on Windows this repo often uses `py -3`)
 2. Create and activate a virtual environment
-3. Install dependencies: `pip install -r requirements.txt`
+3. Install dependencies: `pip install -r requirements-dev.txt` (`requirements.txt` is the slim runtime set Vercel installs)
 4. Copy `.env.example` to `.env` and set `LLM_API_KEY` if using a hosted LLM (extractive fallback works without a key)
-5. Rebuild the corpus index if needed (fetch → extract → chunk → FAISS):
+5. Rebuild the corpus index if needed (fetch → extract → chunk → index):
 
 ```bash
 py -3 scripts/rebuild_index.py
@@ -46,11 +46,11 @@ py -3 scripts/rebuild_index.py
 A workflow refreshes the corpus every day at **10:30 AM IST** (05:00 UTC):
 
 - File: [`.github/workflows/scheduled-rebuild.yml`](.github/workflows/scheduled-rebuild.yml)
-- Steps: fetch Groww pages → extract → chunk → embed → FAISS index
-- Commits updated `data/processed/*.json` and `data/index/` (`faiss.index`, `chunks_meta.json`, `index_manifest.json`)
+- Steps: fetch Groww pages → extract → chunk → index
+- Commits updated `data/processed/*.json` and `data/index/` (`chunks_meta.json`, `index_manifest.json`)
 - Also runnable manually: Actions → **Scheduled corpus rebuild** → **Run workflow**
 
-After the job pushes, pull (or redeploy) so the running API serves the new index. Answers include `last_updated_from_sources` from that rebuild.
+The push to `main` triggers a Vercel redeploy, so the live site serves the new index automatically. Answers include `last_updated_from_sources` from that rebuild.
 
 **Requirements:** the project must be on GitHub with Actions enabled and write access for `GITHUB_TOKEN` on the default branch (allow the Actions bot to push if branch protection is on). No LLM API key is required for the rebuild.
 
@@ -60,7 +60,7 @@ Verify config loads:
 py -3 -c "from src.config import load_config; c = load_config(); print(c['amc'], len(c['corpus']))"
 ```
 
-**Note:** The local vector store is **FAISS** (architecture also allows Chroma). Chroma was skipped here because `chroma-hnswlib` needs Microsoft C++ Build Tools on Windows.
+**Note:** Retrieval is **lexical** (IDF-weighted query-term coverage over `data/index/chunks_meta.json`) plus scheme/attribute filters and boosts. An earlier version used `all-MiniLM-L6-v2` embeddings + FAISS; that was dropped because PyTorch pushes the bundle past Vercel's 250 MB Python function limit. On this small, templated corpus (51 chunks), the retrieval regression tests pass either way.
 
 ### Run the API + UI
 
@@ -94,24 +94,20 @@ See the detailed design in [`docs/architecture.md`](docs/architecture.md).
 
 ## Deployment
 
-Production split deploy (Railway API + Vercel Stitch UI): [`docs/deployment-plan.md`](docs/deployment-plan.md).
-
-**Wiring already in the repo**
+Single Vercel project — one FastAPI function serves both the Stitch UI and the API on the same origin: [`docs/deployment-plan.md`](docs/deployment-plan.md).
 
 | Piece | Location |
 |-------|----------|
-| Railway start + health | `railway.toml` |
-| Vercel static UI | Root `vercel.json` (Framework = Other; not FastAPI). No root `package.json` (keeps Railway on Python). |
-| API URL injection | `src/ui/static/build-config.js` writes `config.js` from `API_BASE_URL` |
-| CORS | `CORS_ALLOW_ORIGINS` (comma-separated; see `.env.example`) |
-| API-only mode | `SERVE_UI=false` on Railway once Vercel hosts the UI |
+| Vercel entrypoint | Root `index.py` (`from src.api.app import app`) |
+| Python version | `.python-version` (3.12) |
+| Runtime deps | `requirements.txt` (no PyTorch/FAISS) |
+| Bundle trimming | `.vercelignore` |
 
-**Railway env (minimum):** `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `CORS_ALLOW_ORIGINS`, `SERVE_UI=false`  
-**Vercel env:** `API_BASE_URL=https://<your-railway-host>` (no trailing slash)
+**Vercel env:** `LLM_PROVIDER=groq`, `LLM_API_KEY`, `LLM_MODEL=openai/gpt-oss-120b`. No `API_BASE_URL` or CORS setting needed.
 
 High level:
 
-1. **Offline:** fetch allowlisted scheme pages → extract facts → field-aware chunks → embeddings → local vector index  
+1. **Offline:** fetch allowlisted scheme pages → extract facts → field-aware chunks → lexical index  
 2. **Online:** PII/intent gate → retrieve → constrained LLM answer → format (≤3 sentences, one citation, last-updated footer)
 
 Implementation sequence: [`docs/implementation-plan.md`](docs/implementation-plan.md)  
@@ -122,7 +118,7 @@ Problem context: [`docs/problemStatement.md`](docs/problemStatement.md)
 | Phase | Status |
 |-------|--------|
 | 0 — Foundations | Complete |
-| 1 — Corpus & Index | Complete (fetch, extract, chunk, embed, FAISS index) |
+| 1 — Corpus & Index | Complete (fetch, extract, chunk, index) |
 | 2 — RAG Core | Complete (retrieve → generate → format → CLI) |
 | 3 — Safety | Complete (PII, intent, performance redirect, tests) |
 | 4 — API & UI | Complete (FastAPI + Streamlit over HTTP) |

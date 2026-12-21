@@ -1,4 +1,4 @@
-"""Retrieval regression tests against the live FAISS index."""
+"""Retrieval regression tests against the committed chunk index."""
 
 from __future__ import annotations
 
@@ -6,12 +6,28 @@ import pytest
 
 from src.config import load_config
 from src.ask import ask
-from src.retrieval.retriever import Retriever
+from src.retrieval.retriever import Retriever, tokenize
 
 
 @pytest.fixture(scope="module")
 def retriever() -> Retriever:
     return Retriever(load_config())
+
+
+def test_tokenize_drops_stopwords_urls_and_plurals():
+    tokens = tokenize("What are the exit loads? https://groww.in/x")
+    assert tokens == ["exit", "load"]
+
+
+def test_scheme_without_attr_prefers_overview(retriever: Retriever):
+    hits = retriever.retrieve("Tell me about HDFC Small Cap Fund")
+    assert hits
+    assert hits[0].metadata["scheme_id"] == "hdfc-small-cap-fund-direct-growth"
+    assert hits[0].metadata["attr"] == "overview"
+
+
+def test_off_topic_question_returns_no_hits(retriever: Retriever):
+    assert retriever.retrieve("zzzz qqqq unrelated xyzzy") == []
 
 
 def test_large_cap_expense_ratio_is_rank_one(retriever: Retriever):

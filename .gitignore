@@ -20,11 +20,10 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 
-# Commit FAISS serve artifacts so scheduled rebuilds update the chatbot.
+# Commit index artifacts so scheduled rebuilds update the chatbot.
 # Ignore other local index junk; keep explicit allowlist.
 data/index/*
 !data/index/.gitkeep
-!data/index/faiss.index
 !data/index/chunks_meta.json
 !data/index/index_manifest.json
 

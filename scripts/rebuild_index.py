@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the FAQ corpus index end-to-end: fetch → extract → chunk → FAISS index."""
+"""Rebuild the FAQ corpus index end-to-end: fetch → extract → chunk → index."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "One-command corpus rebuild: fetch allowlisted pages, extract facts, "
-            "chunk, embed, and persist the FAISS index."
+            "chunk, and persist the retrieval index."
         )
     )
     parser.add_argument(
@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
             records = extract_all(config, fail_fast=fail_fast, write=True)
             logger.info("Extracted %s processed record(s)", len(records))
 
-        logger.info("Step 3/3: chunk + embed + build index")
+        logger.info("Step 3/3: chunk + build index")
         manifest = build_index(config, write_jsonl=not args.no_jsonl)
 
         summary = {
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
             "scheme_count": manifest["scheme_count"],
             "chunk_count": manifest["chunk_count"],
             "expected_chunk_count": manifest["expected_chunk_count"],
-            "vector_store": manifest.get("vector_store"),
+            "retrieval": manifest.get("retrieval"),
             "index_dir": manifest.get("index_dir"),
             "built_at": manifest.get("built_at"),
         }

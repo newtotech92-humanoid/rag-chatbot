@@ -98,7 +98,6 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
         "llm_api_key": os.getenv("LLM_API_KEY", ""),
         "llm_model": os.getenv("LLM_MODEL", default_model),
         "llm_base_url": os.getenv("LLM_BASE_URL", ""),
-        "embedding_model": os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
     }
     return data
 

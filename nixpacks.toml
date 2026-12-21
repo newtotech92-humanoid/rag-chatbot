@@ -1,6 +1,0 @@
-# Force Python so Vercel/static files do not make Railway pick Node.
-# Keep this minimal — default Nixpacks Python install includes pip.
-providers = ["python"]
-
-[start]
-cmd = "uvicorn src.api.app:app --host 0.0.0.0 --port $PORT"

@@ -462,9 +462,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           var payload = await response.json();
           transcriptView.innerHTML = renderUserBubble(trimmed) + renderPayload(payload);
         } catch (err) {
+          var reachMsg = API_BASE
+            ? ('Could not reach the API at ' + API_BASE + '. Check its /health endpoint and CORS_ALLOW_ORIGINS.')
+            : 'Could not reach the API. Check /health on this site and the deployment logs.';
           transcriptView.innerHTML = renderUserBubble(trimmed) + renderError(
             trimmed,
-            'Could not reach the API. Ensure uvicorn is running on this host.'
+            reachMsg
           );
         } finally {
           setBusy(false);

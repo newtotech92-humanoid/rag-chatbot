@@ -1,31 +1,71 @@
-"""FAISS retrieval with scheme/attr filtering and deterministic boosts."""
+"""Lexical retrieval over the chunk index with scheme/attr filtering and deterministic boosts."""
 
 from __future__ import annotations
 
+import json
 import logging
+import math
+import re
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
-import faiss
-import numpy as np
-
 from src.config import load_config
-from src.ingestion.build_index import load_index
 from src.retrieval.attr_hints import hint_attr
-from src.retrieval.embedder import Embedder, get_embedder
 from src.retrieval.scheme_resolver import resolve_scheme_id
 
 logger = logging.getLogger(__name__)
 
+CHUNKS_META_FILE = "chunks_meta.json"
 SCHEME_BOOST = 0.05
 ATTR_BOOST = 0.08
+OVERVIEW_BOOST = 0.02
 CORPUS_SHARED = "corpus-shared"
+
+_URL_RE = re.compile(r"https?://\S+")
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+_STOPWORDS = frozenset(
+    {
+        "a", "about", "an", "and", "are", "as", "at", "be", "by", "can", "could",
+        "do", "does", "for", "from", "give", "has", "have", "how", "i", "in", "is",
+        "it", "its", "know", "me", "my", "of", "on", "or", "please", "tell", "that",
+        "the", "this", "to", "want", "was", "what", "whats", "which", "with",
+        "would", "you", "your",
+    }
+)
+
+
+def tokenize(text: str) -> list[str]:
+    """Lowercase word tokens with stopwords removed and a light suffix strip."""
+    tokens: list[str] = []
+    for tok in _TOKEN_RE.findall(_URL_RE.sub(" ", text or "").lower()):
+        if tok in _STOPWORDS:
+            continue
+        if len(tok) > 5 and tok.endswith("ing"):
+            tok = tok[:-3]
+        elif len(tok) > 5 and tok.endswith("ed"):
+            tok = tok[:-2]
+        elif len(tok) > 3 and tok.endswith("s") and not tok.endswith("ss"):
+            tok = tok[:-1]
+        tokens.append(tok)
+    return tokens
+
+
+def load_chunks_meta(index_dir: str | Path) -> dict[str, Any]:
+    """Load ``chunks_meta.json`` (aligned ``ids`` / ``documents`` / ``metadatas``)."""
+    path = Path(index_dir) / CHUNKS_META_FILE
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Missing {path}. Run scripts/rebuild_index.py first."
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 @dataclass(frozen=True)
 class ScoredChunk:
-    """One retrieved chunk with raw cosine and post-boost scores."""
+    """One retrieved chunk with raw relevance and post-boost scores."""
 
     id: str
     text: str
@@ -35,27 +75,34 @@ class ScoredChunk:
 
 
 class Retriever:
-    """Dense retrieval over the Phase 1 FAISS index."""
+    """
+    Keyword retrieval over the committed chunk index.
+
+    ``raw_score`` is the IDF-weighted share of the question's terms found in a
+    chunk (0–1), so ``retrieval.min_score`` keeps its meaning as a relevance floor.
+    """
 
     def __init__(
         self,
         config: dict[str, Any] | None = None,
         *,
-        embedder: Embedder | None = None,
-        index: Any | None = None,
         meta: dict[str, Any] | None = None,
     ) -> None:
         self.config = config or load_config()
-        self.embedder = embedder or get_embedder(self.config["env"]["embedding_model"])
-        if index is None or meta is None:
-            index, meta = load_index(self.config["paths"]["index_dir"])
-        self.index = index
-        self.meta = meta
-        if self.index.ntotal != len(self.meta["ids"]):
-            raise ValueError(
-                f"Index/meta mismatch: ntotal={self.index.ntotal} "
-                f"ids={len(self.meta['ids'])}"
-            )
+        self.meta = meta or load_chunks_meta(self.config["paths"]["index_dir"])
+        ids = self.meta["ids"]
+        if not (len(ids) == len(self.meta["documents"]) == len(self.meta["metadatas"])):
+            raise ValueError("chunks_meta ids/documents/metadatas are misaligned")
+
+        self._doc_terms = [set(tokenize(doc)) for doc in self.meta["documents"]]
+        doc_freq: Counter[str] = Counter()
+        for terms in self._doc_terms:
+            doc_freq.update(terms)
+        n_docs = len(self._doc_terms)
+        self._idf = {
+            term: math.log((n_docs + 1) / (df + 1)) + 1.0 for term, df in doc_freq.items()
+        }
+        self._unseen_idf = math.log(n_docs + 1) + 1.0
 
     @property
     def top_k(self) -> int:
@@ -75,37 +122,34 @@ class Retriever:
         attr = hint_attr(question)
         logger.debug("Resolved scheme_id=%s attr=%s", scheme_id, attr)
 
-        query_vec = self.embedder.embed_query(question)
-        k_search = min(self.index.ntotal, max(32, self.top_k * 8))
-        q = np.asarray([query_vec], dtype=np.float32)
-        faiss.normalize_L2(q)
-        scores, rows = self.index.search(q, k_search)
+        query_terms = set(tokenize(question))
+        if not query_terms:
+            return []
+        weights = {t: self._idf.get(t, self._unseen_idf) for t in query_terms}
+        total_weight = sum(weights.values())
 
         candidates: list[ScoredChunk] = []
-        for raw_score, row in zip(scores[0], rows[0], strict=True):
-            if row < 0:
-                continue
+        for row, doc_terms in enumerate(self._doc_terms):
             meta = self.meta["metadatas"][row]
-            chunk_id = self.meta["ids"][row]
-            text = self.meta["documents"][row]
-            raw = float(raw_score)
-
             if not self._passes_hard_filters(meta, scheme_id=scheme_id, attr=attr):
                 continue
+
+            raw = sum(w for t, w in weights.items() if t in doc_terms) / total_weight
 
             boost = 0.0
             if scheme_id and meta.get("scheme_id") == scheme_id:
                 boost += SCHEME_BOOST
             if attr and meta.get("attr") == attr:
                 boost += ATTR_BOOST
+            if not attr and meta.get("attr") == "overview":
+                boost += OVERVIEW_BOOST
 
-            final = raw + boost
             candidates.append(
                 ScoredChunk(
-                    id=chunk_id,
-                    text=text,
+                    id=self.meta["ids"][row],
+                    text=self.meta["documents"][row],
                     metadata=meta,
-                    score=final,
+                    score=raw + boost,
                     raw_score=raw,
                 )
             )

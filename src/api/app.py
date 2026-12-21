@@ -56,7 +56,7 @@ def parse_cors_allow_origins(raw: str | None = None) -> list[str]:
 
 
 def serve_ui_enabled() -> bool:
-    """When false (e.g. Railway API-only), skip hosting the Stitch HTML."""
+    """When false (API-only deploy), skip hosting the Stitch HTML."""
     value = os.getenv("SERVE_UI", "true").strip().lower()
     return value not in {"0", "false", "no", "off"}
 

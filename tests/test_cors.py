@@ -1,4 +1,4 @@
-"""CORS allowlist parsing for Railway ↔ Vercel deploy."""
+"""CORS allowlist parsing for cross-origin API callers."""
 
 from __future__ import annotations
 

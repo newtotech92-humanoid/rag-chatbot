@@ -1,0 +1,12 @@
+# Keep the serverless bundle to what the API needs at runtime:
+# index.py, src/, config.yaml, data/index/, data/processed/, requirements.txt
+.venv
+.github
+.pytest_cache
+__pycache__
+data/raw
+docs
+scripts
+stitch_hdfc_mf_facts_ui
+tests
+requirements-dev.txt

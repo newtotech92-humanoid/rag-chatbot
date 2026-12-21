@@ -1,8 +1,0 @@
-{
-  "name": "hdfc-mf-facts-ui",
-  "private": true,
-  "description": "Stitch static UI for the HDFC MF FAQ Assistant (Vercel)",
-  "scripts": {
-    "build": "node build-config.js"
-  }
-}

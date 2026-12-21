@@ -1,11 +1,8 @@
 {
-  "built_at": "2026-12-12T16:03:58+00:00",
-  "vector_store": "faiss",
-  "faiss_index_file": "faiss.index",
+  "built_at": "2026-12-21T12:33:15+00:00",
+  "retrieval": "lexical",
   "chunks_meta_file": "chunks_meta.json",
   "amc": "HDFC Mutual Fund",
-  "embedding_model": "all-MiniLM-L6-v2",
-  "embedding_dimension": 384,
   "scheme_ids": [
     "hdfc-large-cap-fund-direct-growth",
     "hdfc-mid-cap-fund-direct-growth",
@@ -30,10 +27,9 @@
     "riskometer": 5
   },
   "notes": [
-    "Using FAISS IndexFlatIP on L2-normalized embeddings (cosine).",
-    "Chroma was skipped on this environment because chroma-hnswlib requires Microsoft C++ Build Tools; FAISS is an approved alternative.",
+    "Retriever scores IDF-weighted query-term coverage over chunk text; no embedding model, so the API fits Vercel's serverless size limit.",
     "Retrieval must support scheme_id metadata filtering because min_sip, riskometer, and lock_in values collide across schemes.",
-    "Chunk texts are scheme-grounded; do not embed bare attribute values.",
+    "Chunk texts are scheme-grounded; do not index bare attribute values.",
     "Exactly one corpus-shared process chunk is included."
   ],
   "index_dir": "D:\\RAG Chatbot project\\data\\index"

@@ -124,8 +124,8 @@ Chosen for a **lightweight** student/product prototype that still demonstrates a
 | UI | Streamlit **or** plain HTML + JS | Minimal chat UI with disclaimer |
 | Ingestion | `httpx` / `requests` + BeautifulSoup / Playwright if needed | Fetch and extract structured facts |
 | Chunking | Custom field-aware chunks + optional recursive text splitter | Preserve attribute integrity (expense ratio ≠ exit load) |
-| Embeddings | `sentence-transformers` (e.g. `all-MiniLM-L6-v2`) **or** OpenAI embeddings | Local option keeps cost/privacy low |
-| Vector store | ChromaDB (local) **or** FAISS | Zero ops for small corpus |
+| Retrieval | Lexical IDF-weighted term coverage over `chunks_meta.json` (implemented); dense `all-MiniLM-L6-v2` + FAISS was used earlier | Pure Python fits Vercel's 250 MB function limit; small templated corpus |
+| Hosting | Vercel (one FastAPI function: UI + API) | Same origin, no CORS / API URL wiring |
 | LLM | OpenAI / Groq / local (Ollama) via LangChain or direct SDK | Constrained generation only |
 | Config | `.env` + `config.yaml` | Model names, paths, refusal links |
 | Packaging | `requirements.txt` + README | Deliverable clarity |
@@ -144,16 +144,15 @@ RAG Chatbot project/
 ├── data/
 │   ├── raw/                     # saved HTML/JSON per scheme
 │   ├── processed/               # cleaned documents + metadata
-│   └── index/                   # Chroma/FAISS persistence
+│   └── index/                   # chunks_meta.json + index_manifest.json
 ├── src/
 │   ├── ingestion/
 │   │   ├── fetch.py             # download corpus URLs
 │   │   ├── extract.py           # parse facts into structured records
 │   │   ├── chunk.py             # create retrieval units
-│   │   └── build_index.py       # embed + persist vector store
+│   │   └── build_index.py       # persist chunk index
 │   ├── retrieval/
-│   │   ├── embedder.py
-│   │   └── retriever.py         # top-k similarity search + filters
+│   │   └── retriever.py         # top-k lexical scoring + filters
 │   ├── generation/
 │   │   ├── prompts.py           # system + answer templates
 │   │   ├── generator.py         # LLM call
@@ -238,7 +237,7 @@ Each chunk embedding is stored with metadata used later for **citation selection
 **Refresh policy**
 
 - Re-run ingestion when source pages change or on a scheduled rebuild
-- **GitHub Actions** runs `scripts/rebuild_index.py` daily at **10:30 AM IST** (`cron: 0 5 * * *` UTC) via `.github/workflows/scheduled-rebuild.yml`, then commits refreshed `data/processed/*.json` + FAISS artifacts under `data/index/`
+- **GitHub Actions** runs `scripts/rebuild_index.py` daily at **10:30 AM IST** (`cron: 0 5 * * *` UTC) via `.github/workflows/scheduled-rebuild.yml`, then commits refreshed `data/processed/*.json` + index artifacts under `data/index/` (the push redeploys Vercel)
 - Always rewrite `last_updated_from_sources` from fetch time or page “as of” date when available
 - Version index under `data/index/` so serving can swap atomically (pull / redeploy after the scheduled commit)
 
@@ -326,7 +325,7 @@ Example educational links (configure in `config.yaml`):
 
 ### 7.4 Retrieval Module
 
-**Algorithm (MVP):** dense cosine similarity over chunk embeddings.
+**Algorithm (implemented):** IDF-weighted query-term coverage over chunk text (pure Python, so the API fits a Vercel function). The original MVP used dense cosine similarity over `all-MiniLM-L6-v2` embeddings in FAISS.
 
 **Enhancements for accuracy**
 
