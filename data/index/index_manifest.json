@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-21T12:33:15+00:00",
+  "built_at": "2026-12-21T12:47:44+00:00",
   "retrieval": "lexical",
   "chunks_meta_file": "chunks_meta.json",
   "amc": "HDFC Mutual Fund",
@@ -32,5 +32,5 @@
     "Chunk texts are scheme-grounded; do not index bare attribute values.",
     "Exactly one corpus-shared process chunk is included."
   ],
-  "index_dir": "D:\\RAG Chatbot project\\data\\index"
+  "index_dir": "/home/runner/work/rag-chatbot/rag-chatbot/data/index"
 }
