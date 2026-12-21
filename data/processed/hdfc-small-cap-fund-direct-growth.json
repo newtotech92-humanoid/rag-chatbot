@@ -6,7 +6,7 @@
   "factsheet_url": null,
   "last_updated_from_sources": "2026-12-21",
   "attributes": {
-    "expense_ratio": "0.79%",
+    "expense_ratio": "0.64%",
     "exit_load": "Exit load of 1% if redeemed within 1 year",
     "min_sip": "₹100",
     "lock_in": "No lock-in period",
@@ -21,7 +21,7 @@
   },
   "extraction": {
     "method": "next_data",
-    "fetched_at": "2026-12-21T13:07:55+00:00",
+    "fetched_at": "2026-12-21T13:18:39+00:00",
     "core_fields_found": 5
   }
 }

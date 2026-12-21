@@ -186,8 +186,12 @@ def _factsheet_url(mf: dict[str, Any]) -> str | None:
 
 
 def _attributes_from_mf(mf: dict[str, Any]) -> dict[str, Any]:
+    # Groww's UI displays base_expense_ratio (e.g. 0.59% vs total 0.73% with levies).
+    raw_er = mf.get("base_expense_ratio")
+    if raw_er in (None, ""):
+        raw_er = mf.get("expense_ratio")
     return {
-        "expense_ratio": _fmt_percent(mf.get("expense_ratio")),
+        "expense_ratio": _fmt_percent(raw_er),
         "exit_load": (str(mf["exit_load"]).strip() if mf.get("exit_load") else None),
         "min_sip": _fmt_rupees(mf.get("min_sip_investment")),
         "lock_in": _fmt_lock_in(mf.get("lock_in")),
