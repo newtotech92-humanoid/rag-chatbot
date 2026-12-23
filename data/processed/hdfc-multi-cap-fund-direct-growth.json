@@ -4,7 +4,7 @@
   "amc": "HDFC Mutual Fund",
   "source_url": "https://groww.in/mutual-funds/hdfc-multi-cap-fund-direct-growth",
   "factsheet_url": "https://www.hdfcfund.com/our-products/hdfc-multi-cap-fund",
-  "last_updated_from_sources": "2026-12-22",
+  "last_updated_from_sources": "2026-12-23",
   "attributes": {
     "expense_ratio": "0.7%",
     "exit_load": "Exit load of 1% if redeemed within 1 year.",
@@ -13,7 +13,7 @@
     "riskometer": "Very High",
     "benchmark": "Nifty 500 Multicap 50:25:25 Total Return Index",
     "category": "Equity - Multi Cap",
-    "nav": "₹20.352 (as of 21-Dec-2026)",
+    "nav": "₹20.208 (as of 22-Dec-2026)",
     "aum": "₹21,151.56 Cr"
   },
   "process_notes": {
@@ -21,7 +21,7 @@
   },
   "extraction": {
     "method": "next_data",
-    "fetched_at": "2026-12-22T12:25:23+00:00",
+    "fetched_at": "2026-12-23T11:59:37+00:00",
     "core_fields_found": 5
   }
 }
