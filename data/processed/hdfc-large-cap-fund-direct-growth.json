@@ -4,7 +4,7 @@
   "amc": "HDFC Mutual Fund",
   "source_url": "https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth",
   "factsheet_url": null,
-  "last_updated_from_sources": "2026-12-23",
+  "last_updated_from_sources": "2026-12-24",
   "attributes": {
     "expense_ratio": "0.81%",
     "exit_load": "Exit load of 1% if redeemed within 1 year",
@@ -13,7 +13,7 @@
     "riskometer": "Very High",
     "benchmark": "NIFTY 100 Total Return Index",
     "category": "Equity - Large Cap",
-    "nav": "₹1,279.109 (as of 22-Dec-2026)",
+    "nav": "₹1,283.407 (as of 23-Dec-2026)",
     "aum": "₹41,863.23 Cr"
   },
   "process_notes": {
@@ -21,7 +21,7 @@
   },
   "extraction": {
     "method": "next_data",
-    "fetched_at": "2026-12-23T11:59:36+00:00",
+    "fetched_at": "2026-12-24T12:07:46+00:00",
     "core_fields_found": 5
   }
 }
