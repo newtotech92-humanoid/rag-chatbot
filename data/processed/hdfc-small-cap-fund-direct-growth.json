@@ -4,7 +4,7 @@
   "amc": "HDFC Mutual Fund",
   "source_url": "https://groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth",
   "factsheet_url": null,
-  "last_updated_from_sources": "2026-12-25",
+  "last_updated_from_sources": "2026-12-26",
   "attributes": {
     "expense_ratio": "0.64%",
     "exit_load": "Exit load of 1% if redeemed within 1 year",
@@ -21,7 +21,7 @@
   },
   "extraction": {
     "method": "next_data",
-    "fetched_at": "2026-12-25T11:56:10+00:00",
+    "fetched_at": "2026-12-26T11:26:15+00:00",
     "core_fields_found": 5
   }
 }
